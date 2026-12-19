@@ -19,6 +19,10 @@ The npm package is not yet published. For self-hosted n8n, download the package 
 
 For a local build, run `npm ci`, `npm run lint`, `npm run build` and `npm test` in this directory. Install the resulting package into a test n8n instance using n8n's documented local community-node procedure.
 
+## Other integrations
+
+For AI agents, see the [OpiCalc MCP server](https://github.com/jjingofarouk/opicalc-mcp) and [hosted connection guide](https://mcp.opicalc.com/). The hosted server uses an OpiCalc account and plan-specific API access.
+
 ## Example workflows
 
 1. Connect a Manual Trigger to OpiCalc, select Search Drugs, and enter a drug name. Connect an Edit Fields node to select the fields needed by your workflow.
