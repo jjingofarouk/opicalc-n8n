@@ -34,3 +34,7 @@ For AI agents, see the [OpiCalc MCP server](https://github.com/jjingofarouk/opic
 The source is MIT licensed. Run the lint, build and test commands above before packaging with `npm pack`. GitHub release artifacts are provided for self-hosted evaluation. npm publication and n8n verification are pending.
 
 For official verification, submit the published package through the [n8n Creator Portal](https://creators.n8n.io/nodes) and select the official representative option. Use an `@opicalc.com` email and link the published node from OpiCalc documentation. Approval is determined by n8n.
+
+## More integration examples
+
+See the [OpiCalc API examples](https://github.com/jjingofarouk/opicalc-api-examples) for Postman, server-side agent tools, and laboratory and imaging requests.
