@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-opicalc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OpiCalc structured clinical reference and calculation workflows for n8n",
   "license": "MIT",
   "author": {

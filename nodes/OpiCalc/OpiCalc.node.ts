@@ -20,14 +20,40 @@ export class OpiCalc implements INodeType {
     credentials: [{ name: 'opiCalcApi', required: true }],
     properties: [
       {
-        displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true,
+        displayName: 'Resource', name: 'resource', type: 'options', noDataExpression: true,
         options: [
-          { name: 'Check Drug Interaction', value: 'checkInteraction', action: 'Look up a drug interaction' },
-          { name: 'Compute Calculator', value: 'computeCalculator', action: 'Compute a supported calculator' },
-          { name: 'Search Guidelines', value: 'searchGuidelines', action: 'Search clinical guidelines' },
-          { name: 'Search Drugs', value: 'searchDrugs', action: 'Search structured drug data' },
+          { name: 'Calculation', value: 'calculations' },
+          { name: 'Drug', value: 'drugs' },
+          { name: 'Guideline', value: 'guidelines' },
+        ],
+        default: 'drugs',
+      },
+      {
+        displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true,
+        displayOptions: { show: { resource: ['calculations'] } },
+        options: [
+          { name: 'Clinical Calculator', value: 'computeCalculator', action: 'Compute a clinical calculator' },
+          { name: 'Imaging', value: 'computeImaging', action: 'Compute an imaging measurement' },
+          { name: 'Laboratory', value: 'computeLaboratory', action: 'Compute a laboratory statistic' },
+        ],
+        default: 'computeCalculator',
+      },
+      {
+        displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true,
+        displayOptions: { show: { resource: ['drugs'] } },
+        options: [
+          { name: 'Check Interaction', value: 'checkInteraction', action: 'Look up a drug interaction' },
+          { name: 'Search', value: 'searchDrugs', action: 'Search structured drug data' },
         ],
         default: 'searchDrugs',
+      },
+      {
+        displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true,
+        displayOptions: { show: { resource: ['guidelines'] } },
+        options: [
+          { name: 'Search', value: 'searchGuidelines', action: 'Search clinical guidelines' },
+        ],
+        default: 'searchGuidelines',
       },
       {
         displayName: 'Drug Name', name: 'query', type: 'string', default: '', required: true,
@@ -57,9 +83,14 @@ export class OpiCalc implements INodeType {
         description: 'Calculator ID from the OpiCalc API documentation',
       },
       {
+        displayName: 'Test ID', name: 'testId', type: 'string', default: '', required: true,
+        displayOptions: { show: { operation: ['computeLaboratory', 'computeImaging'] } },
+        description: 'Laboratory or imaging calculation ID from the OpiCalc API reference',
+      },
+      {
         displayName: 'Inputs', name: 'inputs', type: 'json', default: '{}', required: true,
-        displayOptions: { show: { operation: ['computeCalculator'] } },
-        description: 'JSON object matching the calculator input schema',
+        displayOptions: { show: { operation: ['computeCalculator', 'computeLaboratory', 'computeImaging'] } },
+        description: 'JSON object matching the calculation input schema',
       },
     ],
   };
@@ -84,7 +115,7 @@ export class OpiCalc implements INodeType {
           options.url = '/guidelines';
           const filters = parameter('filters') as Record<string, string>;
           options.qs = { ...(filters.query ? {q: filters.query} : {}), ...(filters.country ? {country: filters.country} : {}) };
-        } else if (operation === 'computeCalculator') {
+        } else if (['computeCalculator', 'computeLaboratory', 'computeImaging'].includes(operation)) {
           let inputs = parameter('inputs');
           if (typeof inputs === 'string') {
             try { inputs = JSON.parse(inputs); } catch { throw new NodeOperationError(this.getNode(), 'Inputs must be valid JSON', { itemIndex: i }); }
@@ -93,8 +124,17 @@ export class OpiCalc implements INodeType {
             throw new NodeOperationError(this.getNode(), 'Inputs must be a JSON object', { itemIndex: i });
           }
           options.method = 'POST';
-          options.url = '/calculators/compute';
-          options.body = { calculator: parameter('calculator'), inputs };
+          if (operation === 'computeCalculator') {
+            options.url = '/calculators/compute';
+            options.body = { calculator: parameter('calculator'), inputs };
+          } else {
+            const id = parameter('testId');
+            if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+              throw new NodeOperationError(this.getNode(), 'Test ID must be a lowercase calculation ID', { itemIndex: i });
+            }
+            options.url = '/' + (operation === 'computeLaboratory' ? 'lab' : 'imaging') + '/' + id;
+            options.body = inputs;
+          }
         } else {
           throw new NodeOperationError(this.getNode(), 'Unknown operation', { itemIndex: i });
         }
