@@ -15,7 +15,7 @@ An absent interaction match does not establish safety. Verify clinical outputs i
 
 Get a key from the [OpiCalc developer sandbox](https://www.opicalc.com/developers/sandbox?utm_source=github&utm_medium=developer_referral&utm_campaign=n8n_node#dashboard). Add the OpiCalc node and create an OpiCalc API credential. The credential test calls the API usage endpoint. Features and quotas depend on your API plan.
 
-The npm package is pending publication. For self-hosted n8n, you can also download the package from the [GitHub release](https://github.com/jjingofarouk/opicalc-n8n/releases/tag/v0.1.1), then install it in the n8n community nodes directory using `npm install /path/to/n8n-nodes-opicalc-0.1.1.tgz` and restart n8n. See the [n8n community node installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for the directory and deployment-specific instructions.
+For self-hosted n8n, install `n8n-nodes-opicalc` in the community nodes directory and restart n8n. See the [npm package](https://www.npmjs.com/package/n8n-nodes-opicalc). You can also download the package from the [GitHub release](https://github.com/jjingofarouk/opicalc-n8n/releases/tag/v0.1.1), then install it in the n8n community nodes directory using `npm install /path/to/n8n-nodes-opicalc-0.1.1.tgz` and restart n8n. See the [n8n community node installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for the directory and deployment-specific instructions.
 
 For a local build, run `npm ci`, `npm run lint`, `npm run build` and `npm test` in this directory. Install the resulting package into a test n8n instance using n8n's documented local community-node procedure.
 
