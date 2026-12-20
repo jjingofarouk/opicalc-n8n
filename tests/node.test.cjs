@@ -24,13 +24,13 @@ test('all operations send the expected authenticated request and preserve item p
   const parameters = [
     { operation: 'searchDrugs', query: 'aspirin', limit: 10 },
     { operation: 'checkInteraction', drug1: 'aspirin', drug2: 'warfarin' },
-    { operation: 'convertLab', analyte: 'glucose', value: 90, from: 'mg/dL', to: 'mmol/L' },
+    { operation: 'searchGuidelines', filters: { query: 'hypertension', country: 'Uganda' } },
     { operation: 'computeCalculator', calculator: 'example', inputs: '{"value":1}' },
   ];
   const result = await node.execute.call(context(parameters, async (credential, options) => {
     calls.push({ credential, options }); return { ok: true };
   }));
-  assert.deepEqual(calls.map(c => c.options.url), ['/drugs/search', '/drugs/interactions', '/labs/convert', '/calculators/compute']);
+  assert.deepEqual(calls.map(c => c.options.url), ['/drugs/search', '/drugs/interactions', '/guidelines', '/calculators/compute']);
   assert.ok(calls.every(c => c.credential === 'opiCalcApi'));
   assert.deepEqual(calls[3].options.body, { calculator: 'example', inputs: { value: 1 } });
   assert.equal(calls[3].options.method, 'POST');

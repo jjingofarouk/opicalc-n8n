@@ -24,7 +24,7 @@ export class OpiCalc implements INodeType {
         options: [
           { name: 'Check Drug Interaction', value: 'checkInteraction', action: 'Look up a drug interaction' },
           { name: 'Compute Calculator', value: 'computeCalculator', action: 'Compute a supported calculator' },
-          { name: 'Convert Lab Value', value: 'convertLab', action: 'Convert a laboratory value' },
+          { name: 'Search Guidelines', value: 'searchGuidelines', action: 'Search clinical guidelines' },
           { name: 'Search Drugs', value: 'searchDrugs', action: 'Search structured drug data' },
         ],
         default: 'searchDrugs',
@@ -44,17 +44,13 @@ export class OpiCalc implements INodeType {
         default: '', required: true, displayOptions: { show: { operation: ['checkInteraction'] } },
       })),
       {
-        displayName: 'Analyte', name: 'analyte', type: 'string', default: '', required: true,
-        displayOptions: { show: { operation: ['convertLab'] } },
+        displayName: 'Filters', name: 'filters', type: 'collection', default: {},
+        displayOptions: { show: { operation: ['searchGuidelines'] } },
+        options: [
+          { displayName: 'Query', name: 'query', type: 'string', default: '' },
+          { displayName: 'Country', name: 'country', type: 'string', default: '' },
+        ],
       },
-      {
-        displayName: 'Value', name: 'value', type: 'number', default: 0, required: true,
-        displayOptions: { show: { operation: ['convertLab'] } },
-      },
-      ...(['from', 'to'] as const).map((name) => ({
-        displayName: name === 'from' ? 'Source Unit' : 'Destination Unit', name, type: 'string' as const,
-        default: '', required: true, displayOptions: { show: { operation: ['convertLab'] } },
-      })),
       {
         displayName: 'Calculator ID', name: 'calculator', type: 'string', default: '', required: true,
         displayOptions: { show: { operation: ['computeCalculator'] } },
@@ -84,9 +80,10 @@ export class OpiCalc implements INodeType {
         } else if (operation === 'checkInteraction') {
           options.url = '/drugs/interactions';
           options.qs = { drug1: parameter('drug1'), drug2: parameter('drug2') };
-        } else if (operation === 'convertLab') {
-          options.url = '/labs/convert';
-          options.qs = { analyte: parameter('analyte'), value: parameter('value'), from: parameter('from'), to: parameter('to') };
+        } else if (operation === 'searchGuidelines') {
+          options.url = '/guidelines';
+          const filters = parameter('filters') as Record<string, string>;
+          options.qs = { ...(filters.query ? {q: filters.query} : {}), ...(filters.country ? {country: filters.country} : {}) };
         } else if (operation === 'computeCalculator') {
           let inputs = parameter('inputs');
           if (typeof inputs === 'string') {
